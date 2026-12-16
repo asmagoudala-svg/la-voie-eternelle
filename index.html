@@ -1741,6 +1741,12 @@ nav.sp-coran svg.nvi{width:28px!important;height:28px!important}
 .dlq-logo{filter:drop-shadow(0 0 12px rgba(226,200,142,.35))}
 .dlq-bv{margin:6px 0 0;font-family:'Great Vibes','Cormorant Garamond',cursive;font-size:54px;line-height:1.15;color:#f1d79c;text-shadow:0 0 22px rgba(241,215,156,.3)}
 
+/* v130 explication du quiz */
+.pqx-v{margin-top:12px;padding-top:12px;border-top:1px solid rgba(217,185,119,.25)}.pqx-k{margin:6px 0 2px;font:800 12px Mulish,sans-serif;color:#e2c88e;letter-spacing:.02em}
+.pqx-v .prva{font-size:21px;line-height:1.9;margin:4px 0}.pqx-v .prvf{margin:0 0 8px;font-size:14.5px;line-height:1.55}
+.pqx-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pqx-l a,.pqx-l button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(217,185,119,.5);background:rgba(201,164,101,.1);color:#e8d6a8;font:800 13px Mulish,sans-serif;text-decoration:none;cursor:pointer}
+.pqx-h{margin:12px 0 0;padding:10px 12px;border-left:3px solid #c9a465;background:rgba(201,164,101,.08);border-radius:0 10px 10px 0;font:600 14.5px/1.55 Mulish,sans-serif}.pqx-h cite{display:block;margin-top:6px;font:800 12px Mulish;font-style:normal;color:#e2c88e}
+#phone.light .pqx-l a,#phone.light .pqx-l button{color:#7a5b22;border-color:#c9a465;background:#fbf4e4}#phone.light .pqx-k,#phone.light .pqx-h cite{color:#8a6a2c}
 /* v129 aperçu : audio bloqué */
 #prevab{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,7,.6)}#prevab.on{display:flex}
 #prevab>div{max-width:400px;background:#13251b;border:1px solid #c9a465;border-radius:20px;padding:20px;color:#f3ead2;font:600 14.5px/1.5 Mulish,sans-serif;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
@@ -3144,8 +3150,17 @@ function prQuizHTML(){const p=prGet(PQZ.id);if(!p)return '<p class="muted pad">Q
  const [q,o,a,e]=Q[PQZ.i],pk=PQZ.pick;
  return `${top}<div class="pqbar"><i style="--w:${Math.round(PQZ.i/n*100)}%"></i></div><p class="pqc">${mx?`<b class="pqsc">✓ ${PQZ.sc}</b> · `:''}Question ${PQZ.i+1} sur ${n}${mx&&Q[PQZ.i][4]?` · <a class="pqtag" href="#prophete-${Q[PQZ.i][5]}">${Q[PQZ.i][4]}</a>`:''}</p><h2 class="pqq">${q}</h2>
  <div class="pqo">${o.map((t,k)=>`<button data-pqo="${k}" class="${pk===null?'':k===a?'good':k===pk?'bad':'dim'}"${pk===null?'':' disabled'}><span>${'ABCD'[k]}</span>${t}</button>`).join('')}</div>
- ${pk===null?'':`<div class="pqe ${pk===a?'good':'bad'}"><b>${pk===a?'Bonne réponse ✓':'Ce n’est pas ça'}</b><p>${pk===a?'':`Bonne réponse : <b>${o[a]}</b>. `}${e}</p></div><button class="btn gold wide" data-pqa="next">${PQZ.i+1<n?'Question suivante':'Voir mon score'}</button>`}`}
+ ${pk===null?'':`<div class="pqe ${pk===a?'good':'bad'}"><b>${pk===a?'Bonne réponse ✓':'Ce n’est pas ça'}</b><p>${pk===a?'':`Bonne réponse : <b>${o[a]}</b>. `}${e}</p><div id="pqx">${pqxHTML(e)}</div></div><button class="btn gold wide" data-pqa="next">${PQZ.i+1<n?'Question suivante':'Voir mon score'}</button>`}`}
+/* v130 explication : versets authentiques + tafsir Ibn Kathîr + hadith complet */
+function pqRefs(e){const r=[],re=/\((\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?\)/g;let m;while((m=re.exec(e)))r.push([+m[1],+m[2],+(m[3]||m[2])]);return r}
+function pqHad(e){const m=/(Al-Bukhârî|Muslim) n° (\d+)/.exec(e);if(!m)return null;let x=null;PR().list.forEach(p=>(p.h||[]).forEach(h=>{if(!x&&h.src&&h.src.indexOf(m[0])>-1)x=h}));(PR().list).forEach(p=>(p.s||[]).forEach(sc=>(sc.h||[]).forEach(h=>{if(!x&&h&&h.src&&h.src.indexOf(m[0])>-1)x=h})));return {txt:x&&x.x,src:m[0],url:m[1]==='Al-Bukhârî'?'https://sunnah.com/bukhari:'+m[2]:''}}
+function pqxHTML(e){const R=pqRefs(e),H=pqHad(e);let h='';
+ if(R.length){h+=`<div class="pqx-v" data-pqv="${R.map(r=>r.join(',')).join(';')}"><p class="muted small">Chargement du verset…</p></div><div class="pqx-l">${R.map(([n,a])=>`<a href="https://quran.com/${n}:${a}/tafsirs/en-tafisr-ibn-kathir" target="_blank" rel="noopener">📖 Tafsir d’Ibn Kathîr (${n}:${a}) ↗</a>`).join('')}<button type="button" data-pvgo="${R[0][0]}:${R[0][1]}">Lire dans le Mushaf</button></div>`;setTimeout(pqxLoad,0)}
+ if(H){if(H.txt)h+=`<blockquote class="pqx-h">« ${esc(H.txt)} »<cite>${H.src}</cite></blockquote>`;if(H.url)h+=`<div class="pqx-l"><a href="${H.url}" target="_blank" rel="noopener">📜 Lire le hadith et son explication ↗</a></div>`}
+ return h}
+async function pqxLoad(){const box=$('#pqx .pqx-v');if(!box)return;try{await qIndex();let h='';for(const r of box.dataset.pqv.split(';')){const [n,a,b]=r.split(',').map(Number),d=await qSura(n);h+=`<p class="pqx-k">${QIDX[n-1][2]} · ${n}:${a}${b>a?'–'+b:''}</p>`;for(let v=a;v<=b&&v<=d.ar.length;v++)h+=`<p class="prva" lang="ar" dir="rtl">${esc(d.ar[v-1])} <span class="prvn">﴿${v}﴾</span></p><p class="prvf"><b>${v}.</b> ${esc(d.fr[v-1])}</p>`}if(box.isConnected)box.innerHTML=h}catch(_){box.innerHTML='<p class="muted small">Verset indisponible pour le moment.</p>'}}
 function prQBind(){const el=$('#prqz');if(!el)return;el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=prGet(PQZ.id);
+ if(d.pvgo){const [n,v]=d.pvgo.split(':').map(Number);S.qrange=null;save();qGoTo(n,v);return}
  if(d.pqo!==undefined&&PQZ.pick===null){PQZ.pick=+d.pqo;if(PQZ.pick===p.q[PQZ.i][2]){PQZ.sc++;try{blip(660,.05,.08)}catch(_){}}}
  else if(d.pqa==='next'){PQZ.i++;PQZ.pick=null;if(PQZ.i>=p.q.length){S.pq=S.pq||{};const o=S.pq[p.id];if(!o||PQZ.sc>=o.b)S.pq[p.id]={b:PQZ.sc,t:p.q.length};save()}}
  else if(d.pqa==='again'){PQZ={id:PQZ.id,i:0,sc:0,pick:null,mix:/^mix/.test(PQZ.id)?prMix(PQZ.id.slice(3)||undefined):undefined}}
